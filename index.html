@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profesyonel Yaş Hesaplama|Yaşınızı Hesaplayın</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    padding: 40px;
+    border-radius: 20px;
+    width: 420px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+h1 {
+    margin-bottom: 25px;
+    font-weight: 600;
+}
+
+.select-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+select {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: #00c6ff;
+    background: linear-gradient(to right, #00c6ff, #0072ff);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.result {
+    margin-top: 25px;
+    line-height: 1.6;
+    font-size: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>Yaş Hesaplama</h1>
+
+    <div class="select-group">
+        <select id="day"></select>
+        <select id="month"></select>
+        <select id="year"></select>
+    </div>
+
+    <button onclick="calculateAge()">Hesapla</button>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const daySelect = document.getElementById("day");
+const monthSelect = document.getElementById("month");
+const yearSelect = document.getElementById("year");
+
+// Günleri doldur
+for (let i = 1; i <= 31; i++) {
+    daySelect.innerHTML += `<option value="${i}">${i}</option>`;
+}
+
+// Ayları doldur
+const months = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran",
+"Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+
+months.forEach((m, index) => {
+    monthSelect.innerHTML += `<option value="${index}">${m}</option>`;
+});
+
+// Yılları doldur
+const currentYear = new Date().getFullYear();
+for (let y = currentYear; y >= 1900; y--) {
+    yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
+}
+
+function calculateAge() {
+
+    const day = parseInt(daySelect.value);
+    const month = parseInt(monthSelect.value);
+    const year = parseInt(yearSelect.value);
+
+    const birthDate = new Date(year, month, day);
+    const today = new Date();
+
+    if (birthDate > today) {
+        document.getElementById("result").innerHTML = "Geçersiz tarih.";
+        return;
+    }
+
+    let age = today.getFullYear() - year;
+    const monthDiff = today.getMonth() - month;
+
+    if (monthDiff < 0 || 
+       (monthDiff === 0 && today.getDate() < day)) {
+        age--;
+    }
+
+    const diff = today - birthDate;
+
+    const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const totalHours = Math.floor(diff / (1000 * 60 * 60));
+    const totalMinutes = Math.floor(diff / (1000 * 60));
+    const totalSeconds = Math.floor(diff / 1000);
+
+    let nextBirthday = new Date(today.getFullYear(), month, day);
+    if (today > nextBirthday) {
+        nextBirthday.setFullYear(today.getFullYear() + 1);
+    }
+
+    const daysUntilBirthday = Math.ceil(
+        (nextBirthday - today) / (1000 * 60 * 60 * 24)
+    );
+
+    document.getElementById("result").innerHTML = `
+        🎂 Yaşın: <b>${age}</b><br><br>
+        📅 Toplam Gün: ${totalDays.toLocaleString()}<br>
+        ⏳ Toplam Saat: ${totalHours.toLocaleString()}<br>
+        ⏱ Toplam Dakika: ${totalMinutes.toLocaleString()}<br>
+        ⏰ Toplam Saniye: ${totalSeconds.toLocaleString()}<br><br>
+        🎉 Doğum Gününe Kalan: ${daysUntilBirthday} gün
+    `;
+}
+</script>
+
+</body>
+</html>
